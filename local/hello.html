@@ -6,5 +6,10 @@
 <body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;padding:1.5rem;background:#12304a;color:#fff;font:1.3rem/1.6 Arial,sans-serif">
 <h1>הדף הזה יושב על המחשב של לבנת</h1>
 <p>הוא לא הועלה לשום מקום. אתם רואים אותו רק כי המנהרה פתוחה.</p>
+<p>השעה במכשיר שלכם: <time id="t"></time></p>
+<script>
+  const tick = () => { document.getElementById("t").textContent = new Date().toLocaleTimeString("he-IL"); };
+  tick(); setInterval(tick, 1000);
+</script>
 </body>
 </html>

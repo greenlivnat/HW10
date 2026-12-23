@@ -67,13 +67,17 @@
   details{margin-top:1rem} summary{cursor:pointer;padding:.5rem 0}
   pre{direction:ltr;text-align:left;background:#fff;padding:1rem;border-radius:.5rem;overflow:auto;font-size:.85rem;margin:.5rem 0 0}
 
+  .menu ul{list-style:none;padding:0;margin:1.5rem 0 0;border-top:2px solid var(--ink)}
+  .menu li{display:grid;grid-template-columns:minmax(0,10rem) auto minmax(0,1fr);gap:.5rem 2rem;align-items:center;padding-block:1rem;border-bottom:1px solid var(--line)}
+  .menu h3,.menu li p{margin:0} .menu li p{font-weight:500}
+  .menu{padding-top:0!important}
   .work{background:#fff}
   .work article{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:.25rem 2.5rem;padding-block:1.6rem;border-top:1px solid var(--line)}
   .work article p{margin:0} .work .intro{margin-bottom:2rem}
   .learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem clamp(2rem,5vw,4.5rem);margin-top:1.5rem}
   .learn p{margin:0}
   footer{background:var(--ink);color:var(--pale);padding-block:2rem} footer p{margin:0;max-width:none}
-  @media (max-width:52rem){.hero,.two,.learn,.work article{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:52rem){.hero,.two,.learn,.work article{grid-template-columns:minmax(0,1fr)}.menu li{grid-template-columns:minmax(0,1fr) auto}.menu li p{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -82,6 +86,7 @@
   <div class="wrap">
     <nav aria-label="ניווט באתר">
       <a href="#click">מה קורה בלחיצה</a>
+      <a href="#menu">שאלו את השף</a>
       <a href="#work">עבודות</a>
       <a href="#learned">מה למדתי</a>
       <a href="https://github.com/greenlivnat/HW10">הקוד ב-GitHub</a>
@@ -151,6 +156,18 @@
         <details><summary>התשובה המלאה (JSON)</summary><pre id="raw">עוד לא נשלחה בקשה</pre></details>
         <p style="margin-top:1rem">הקוד שלי לא שומר את הנתונים האלה. הם נעלמים כשסוגרים את העמוד.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="block menu" id="menu" aria-labelledby="menu-h">
+    <div class="wrap">
+      <h2 id="menu-h">יש בזה אגוזים?</h2>
+      <p>העמוד הזה הוא המלצר: הוא מכיר את שמות המנות, אבל לא יודע מה יש בהן. רק השף, כלומר השרת, יודע. זה תפריט לדוגמה.</p>
+      <ul>
+        <li><h3 id="d1">בקלאווה</h3><button type="button" data-dish="1" aria-describedby="d1">יש בזה אגוזים?</button><p role="status"></p></li>
+        <li><h3 id="d2">שקשוקה</h3><button type="button" data-dish="2" aria-describedby="d2">יש בזה אגוזים?</button><p role="status"></p></li>
+        <li><h3 id="d3">עוגת גזר</h3><button type="button" data-dish="3" aria-describedby="d3">יש בזה אגוזים?</button><p role="status"></p></li>
+      </ul>
     </div>
   </section>
 
@@ -258,6 +275,19 @@
       $("answer").textContent = "השרת לא ענה. בדקו את החיבור לאינטרנט ונסו שוב."; dog("sad");
     } finally { busy = false; $("go").removeAttribute("aria-disabled"); }
   });
+  for (const b of document.querySelectorAll("[data-dish]")) {
+    b.addEventListener("click", async () => {
+      if (b.getAttribute("aria-disabled")) return;
+      const out = b.nextElementSibling;
+      b.setAttribute("aria-disabled", "true"); out.textContent = "שואלים במטבח…";
+      try {
+        const r = await fetch(`${API}?dish=${b.dataset.dish}`, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+        if (!r.ok) throw new Error(r.status);
+        out.textContent = (await r.json()).answer;
+      } catch { out.textContent = "השף לא ענה. נסו שוב."; }
+      finally { b.removeAttribute("aria-disabled"); }
+    });
+  }
   addEventListener("resize", () => draw(false));
   draw(false);
 </script>

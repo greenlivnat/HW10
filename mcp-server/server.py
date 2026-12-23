@@ -12,7 +12,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
 sys.stdout.reconfigure(encoding="utf-8")
-PAGE = Path(__file__).resolve().parent.parent / "local-page" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "local" / "hello.html"
 
 mcp = FastMCP(
     "livnat-demo",
@@ -40,6 +40,7 @@ def get_reading_list() -> list[str]:
 
 
 @mcp.custom_route("/", methods=["GET"])
+@mcp.custom_route("/hello.html", methods=["GET"])
 async def local_page(_: Request) -> HTMLResponse:
     return HTMLResponse(PAGE.read_text(encoding="utf-8"))
 

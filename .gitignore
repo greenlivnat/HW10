@@ -4,3 +4,5 @@ cloudflared*
 .wrangler/
 node_modules/
 *.docx
+*.log
+__pycache__/
